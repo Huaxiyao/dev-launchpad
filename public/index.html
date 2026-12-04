@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dev Launchpad · 本地项目总控启动台</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234c8dff'/%3E%3Cpath d='M9 11h5a5 5 0 0 1 0 10H9zm0 4h5a1 1 0 0 0 0-2H9z' fill='%23fff'/%3E%3Ccircle cx='23' cy='16' r='2.5' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<div class="app">
+
+  <!-- ══════════ 顶栏 ══════════ -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand__mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="26" height="26">
+          <rect width="32" height="32" rx="8" fill="currentColor"/>
+          <path d="M9 11h5a5 5 0 0 1 0 10H9zm0 4h5a1 1 0 0 0 0-2H9z" fill="#fff"/>
+          <circle cx="23" cy="16" r="2.5" fill="#fff"/>
+        </svg>
+      </div>
+      <div class="brand__text">
+        <h1>Dev Launchpad</h1>
+        <p>本地项目总控启动台</p>
+      </div>
+    </div>
+
+    <div class="topbar__meta">
+      <div class="workspace-chip" title="被纳管的工作区根目录">
+        <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path fill="currentColor" d="M1.5 3A1.5 1.5 0 0 1 3 1.5h3.05c.4 0 .78.16 1.06.44l1.02 1.02c.09.09.22.14.35.14H13A1.5 1.5 0 0 1 14.5 4.6v7.9A1.5 1.5 0 0 1 13 14H3a1.5 1.5 0 0 1-1.5-1.5z"/></svg>
+        <span id="workspace-path" class="workspace-chip__path">加载中…</span>
+      </div>
+    </div>
+
+    <div class="topbar__actions">
+      <button class="btn btn--ghost" id="btn-start-all" type="button" title="启动全部已停止的服务">
+        <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path fill="currentColor" d="M4.5 2.8v10.4a.6.6 0 0 0 .92.5l8.3-5.2a.6.6 0 0 0 0-1L5.42 2.3a.6.6 0 0 0-.92.5"/></svg>
+        全部启动
+      </button>
+      <button class="btn btn--ghost" id="btn-stop-all" type="button" title="停止全部运行中的服务">
+        <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><rect x="4" y="4" width="8" height="8" rx="1.4" fill="currentColor"/></svg>
+        全部停止
+      </button>
+      <button class="btn btn--ghost" id="btn-inspect-all" type="button" title="对所有服务执行端口 + 健康巡检">
+        <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path fill="currentColor" d="M8 1.6a6.4 6.4 0 1 0 0 12.8A6.4 6.4 0 0 0 8 1.6m0 1.6a4.8 4.8 0 0 1 4.66 3.7H8zm0 9.6A4.8 4.8 0 0 1 3.34 9.1H8zM4.8 7.4H3.34A4.8 4.8 0 0 1 8 3.4v3.98zm0 1.6v3.98A4.8 4.8 0 0 1 3.34 9.1H4.8zm6.4-1.6H8V3.4a4.8 4.8 0 0 1 4.66 3.7zM8 12.9V8.9h3.2a4.8 4.8 0 0 1-3.2 4"/></svg>
+        全量巡检
+      </button>
+      <button class="icon-btn" id="btn-theme" type="button" title="切换暗色 / 亮色主题" aria-label="切换主题">
+        <svg class="icon-moon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M13.6 9.6A6 6 0 0 1 6.4 2.4a6 6 0 1 0 7.2 7.2"/></svg>
+        <svg class="icon-sun" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="3.2" fill="currentColor"/><g stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M8 1v1.6M8 13.4V15M15 8h-1.6M2.6 8H1M12.9 3.1l-1.1 1.1M4.2 11.8l-1.1 1.1M12.9 12.9l-1.1-1.1M4.2 4.2 3.1 3.1"/></g></svg>
+      </button>
+      <button class="icon-btn icon-btn--danger" id="btn-shutdown" type="button" title="退出总控台（会回收全部受管进程）" aria-label="退出总控台">
+        <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M8 1.6a1 1 0 0 1 1 1v5a1 1 0 1 1-2 0v-5a1 1 0 0 1 1-1m3.7 2.3a1 1 0 0 1 0 1.4A5 5 0 0 1 8.9 13.8v.6a1 1 0 1 1-2 0v-.6a5 5 0 0 1-2.8-8.5 1 1 0 1 1 1.4 1.4A3 3 0 0 0 8 12a3 3 0 0 0 2.5-1.3 1 1 0 0 1 1.2-1.6"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ══════════ 主体 ══════════ -->
+  <main class="workspace">
+
+    <!-- ───── 服务卡片区 ───── -->
+    <section class="panel panel--services">
+      <div class="panel__head">
+        <h2 class="panel__title">
+          <span class="dot dot--live" id="svc-live-dot" aria-hidden="true"></span>
+          受管服务
+          <span class="badge" id="svc-count">0</span>
+        </h2>
+        <button class="btn btn--primary btn--sm" id="btn-add" type="button">
+          <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path fill="currentColor" d="M8 2a.8.8 0 0 1 .8.8v4.4h4.4a.8.8 0 0 1 0 1.6H8.8v4.4a.8.8 0 0 1-1.6 0V8.8H2.8a.8.8 0 0 1 0-1.6h4.4V2.8A.8.8 0 0 1 8 2"/></svg>
+          新增服务
+        </button>
+      </div>
+      <div class="panel__body" id="services-grid">
+        <!-- 服务卡片由 JS 渲染 -->
+      </div>
+    </section>
+
+    <!-- ───── 日志面板 ───── -->
+    <section class="panel panel--logs">
+      <div class="panel__head panel__head--logs">
+        <h2 class="panel__title">
+          <span class="dot dot--stream" id="sse-dot" aria-hidden="true"></span>
+          实时日志流
+          <span class="badge badge--ghost" id="log-count">0</span>
+        </h2>
+        <div class="panel__head-actions">
+          <button class="btn btn--ghost btn--sm" id="btn-clear-logs" type="button" title="清空当前视图中的日志">
+            <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path fill="currentColor" d="M6.5 1.5h3a.8.8 0 0 1 0 1.6h-.2l.5 1.4H6.2l.5-1.4h-.2a.8.8 0 0 1 0-1.6m-3.1 4.6h9.2l-.7 7.1a1.6 1.6 0 0 1-1.6 1.4H5.7a1.6 1.6 0 0 1-1.6-1.4zm2 .4.4 4.4h.8l-.4-4.4zm3.4 0-.4 4.4h.8l.4-4.4z"/></svg>
+            清空
+          </button>
+        </div>
+        <div class="log-tools">
+          <label class="field field--inline">
+            <span class="field__label">服务</span>
+            <select id="log-service-filter" class="select" aria-label="按服务过滤日志">
+              <option value="all">全部服务</option>
+            </select>
+          </label>
+          <label class="field field--inline field--grow">
+            <span class="field__label">关键词</span>
+            <span class="field__wrap">
+              <svg class="field__icon" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path fill="currentColor" d="M7 2a5 5 0 1 1-3.1 8.9l-2.4 2.4a.8.8 0 0 1-1.1-1.1l2.4-2.4A5 5 0 0 1 7 2m0 1.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8"/></svg>
+              <input id="log-keyword" class="input input--search" type="search" placeholder="过滤日志文本…" autocomplete="off" spellcheck="false">
+            </span>
+          </label>
+          <label class="switch" title="新日志到达时自动滚动到底部">
+            <input type="checkbox" id="log-autoscroll" checked>
+            <span class="switch__track"><span class="switch__thumb"></span></span>
+            <span class="switch__text">自动滚动</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="log-stream" id="log-stream" role="log" aria-live="polite" aria-label="实时日志输出"></div>
+
+      <div class="log-foot">
+        <span class="log-foot__hint" id="log-hint">等待日志…</span>
+        <button class="btn btn--sm btn--quiet" id="btn-resume-scroll" type="button" hidden>回到底部 ↓</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- ══════════ 服务编辑抽屉 ══════════ -->
+  <div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+  <aside class="drawer" id="drawer" hidden aria-label="服务定义编辑器">
+    <header class="drawer__head">
+      <h3 id="drawer-title">新增服务</h3>
+      <button class="icon-btn" id="drawer-close" type="button" aria-label="关闭">
+        <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M3.7 2.3 8 6.6l4.3-4.3 1.4 1.4L9.4 8l4.3 4.3-1.4 1.4L8 9.4l-4.3 4.3-1.4-1.4L6.6 8 2.3 3.7z"/></svg>
+      </button>
+    </header>
+
+    <form class="drawer__body" id="service-form" novalidate>
+      <div class="form-grid">
+        <label class="field">
+          <span class="field__label">服务 ID <em>小写字母/数字/-/_</em></span>
+          <input class="input" id="f-id" name="id" placeholder="my-service" autocomplete="off" spellcheck="false">
+        </label>
+        <label class="field">
+          <span class="field__label">显示名称</span>
+          <input class="input" id="f-name" name="name" placeholder="我的服务" autocomplete="off">
+        </label>
+        <label class="field">
+          <span class="field__label">命令 <em>白名单：node / python / py / bun / deno</em></span>
+          <input class="input" id="f-command" name="command" placeholder="node" autocomplete="off" spellcheck="false">
+        </label>
+        <label class="field">
+          <span class="field__label">端口</span>
+          <input class="input" id="f-port" name="port" type="number" min="1" max="65535" placeholder="9000">
+        </label>
+        <label class="field field--full">
+          <span class="field__label">参数 <em>每行一个，等价于 argv 数组</em></span>
+          <textarea class="input textarea" id="f-args" name="args" rows="3" placeholder="server/index.js&#10;--port&#10;9000" spellcheck="false"></textarea>
+        </label>
+        <label class="field field--full">
+          <span class="field__label">工作目录 <em>相对于工作区根目录</em></span>
+          <input class="input" id="f-cwd" name="cwd" placeholder="my-project" autocomplete="off" spellcheck="false">
+        </label>
+        <label class="field">
+          <span class="field__label">健康检查路径</span>
+          <input class="input" id="f-healthPath" name="healthPath" placeholder="/index.html" autocomplete="off" spellcheck="false">
+        </label>
+        <label class="field">
+          <span class="field__label">浏览器打开路径</span>
+          <input class="input" id="f-openPath" name="openPath" placeholder="/" autocomplete="off" spellcheck="false">
+        </label>
+        <label class="field field--full">
+          <span class="field__label">描述</span>
+          <input class="input" id="f-description" name="description" placeholder="这个服务是做什么的" autocomplete="off">
+        </label>
+        <label class="field field--full">
+          <span class="field__label">环境变量 <em>KEY=VALUE，每行一个</em></span>
+          <textarea class="input textarea" id="f-env" name="env" rows="2" placeholder="PORT=9000" spellcheck="false"></textarea>
+        </label>
+      </div>
+
+      <p class="form-error" id="form-error" hidden></p>
+
+      <div class="drawer__foot">
+        <button class="btn btn--danger-ghost" id="btn-delete" type="button" hidden>删除服务</button>
+        <div class="drawer__foot-right">
+          <button class="btn btn--ghost" id="btn-cancel" type="button">取消</button>
+          <button class="btn btn--primary" id="btn-save" type="submit">保存</button>
+        </div>
+      </div>
+    </form>
+  </aside>
+
+  <!-- ══════════ Toast ══════════ -->
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+</div>
+
+<script type="module" src="./app.js"></script>
+</body>
+</html>

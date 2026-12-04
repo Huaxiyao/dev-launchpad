@@ -1,0 +1,25 @@
+{
+  "name": "dev-launchpad",
+  "version": "1.0.0",
+  "private": true,
+  "description": "轻量级本地项目总控启动台：一键启停工作区服务、端口/健康巡检、SSE 实时日志流",
+  "type": "module",
+  "main": "src/server.js",
+  "engines": {
+    "node": ">=18.17"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "start:no-open": "node src/server.js --no-open",
+    "test": "node --test --test-force-exit --test-timeout=60000 \"test/**/*.test.js\"",
+    "test:watch": "node --test --watch --test-force-exit --test-timeout=60000 \"test/**/*.test.js\"",
+    "shot": "node scripts/screenshot.mjs"
+  },
+  "keywords": [
+    "launchpad",
+    "dev-server",
+    "process-manager",
+    "local"
+  ],
+  "license": "MIT"
+}
